@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portucale POS - Sistema de Gestão de Restauração Premium</title>
+  <link rel="stylesheet" href="style.css?v=1.6.0">
+  <script src="auth.js?v=1.6.0"></script>
+</head>
+<body>
+
+  <!-- Contentor Principal da Aplicação -->
+  <div id="app-container">
+    
+    <!-- Barra de Navegação Superior (Painel de Controlo de Monitores) -->
+    <header class="app-header">
+      <div class="logo-area" style="display: flex; align-items: center; gap: 8px;">
+        <svg width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+          <path d="M50 5 C25 5 15 20 15 45 C15 75 50 95 50 95 C50 95 85 75 85 45 C85 20 75 5 50 5Z" fill="#0077B6"></path>
+          <circle cx="50" cy="30" r="5" fill="white"></circle>
+          <circle cx="35" cy="45" r="5" fill="white"></circle>
+          <circle cx="50" cy="45" r="5" fill="white"></circle>
+          <circle cx="65" cy="45" r="5" fill="white"></circle>
+          <circle cx="50" cy="60" r="5" fill="white"></circle>
+        </svg>
+        <h1 data-i18n="restaurant_name">PORTUCALE</h1>
+        <span class="badge">POS Premium</span>
+      </div>
+      
+      <nav class="nav-monitors">
+        <button id="nav-btn-pos" data-view="pos-view" class="active" data-i18n="pos_terminal">🖥️ Terminal POS</button>
+        <button id="nav-btn-kds" data-view="kds-view" data-i18n="kitchen_monitor">🍳 Cozinha (KDS)</button>
+        <button id="nav-btn-takeaway" data-view="takeaway-view" data-i18n="takeaway_monitor">📦 Takeaway Staff</button>
+        <button id="nav-btn-portal" data-view="client-portal" data-i18n="client_portal">📱 Portal Cliente QR</button>
+        <button id="nav-btn-db" data-view="db-view" data-i18n="database">🗄️ Bases de Dados</button>
+        <button id="nav-btn-config" data-view="config-view" data-i18n="settings">⚙️ Definições</button>
+        <button id="nav-btn-reports" data-view="reports-view" data-i18n="billing">📊 Faturação</button>
+      </nav>
+
+      <div class="user-info">
+        <div class="ext-monitors-dropdown" style="margin-right:15px; position:relative; display:inline-block;">
+          <button class="ext-monitors-btn" data-i18n="ext_monitors" style="padding:6px 12px; border-radius:6px; border:1px solid var(--border-color); background:var(--primary); color:#fff; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px;">
+            <span>🖥️</span> Ecrãs Externos
+          </button>
+          <div class="ext-monitors-menu">
+            <a href="takeaway.html" target="_blank"><span>📦</span> Takeaway Staff</a>
+            <a href="publicidade.html" target="_blank"><span>📺</span> Ecrã Promocional (TV)</a>
+            <a href="kds.html" target="_blank"><span>🍳</span> Monitor Cozinha (KDS)</a>
+            <a href="cliente.html" target="_blank"><span>📱</span> Portal do Cliente</a>
+          </div>
+        </div>
+        <select id="lang-selector" class="lang-select" style="margin-right:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-panel); color:var(--text-main); font-weight:600; cursor:pointer;">
+          <option value="ca">Català 🇦🇩</option>
+          <option value="es">Español 🇪🇸</option>
+          <option value="pt">Português 🇵🇹</option>
+        </select>
+        <span class="system-time" id="header-clock">--/--/---- --:--:--</span>
+        <span id="active-operator-display" style="cursor: pointer; font-weight: 700; color: var(--primary); margin-right: 15px; display: flex; align-items: center; gap: 4px;">👤 --</span>
+        <span id="cash-register-header-status" style="cursor: pointer; font-weight: 700; color: var(--success); display: flex; align-items: center; gap: 4px;">💰 Caixa: --</span>
+      </div>
+    </header>
+
+    <!-- Área Principal de Exibição de Vistas -->
+    <main class="app-viewport">
+
+      <!-- ========================================== -->
+      <!-- VISTA 1: TERMINAL POS PRINCIPAL            -->
+      <!-- ========================================== -->
+      <section id="pos-view" class="monitor-view active">
+        <div class="pos-layout">
+          
+          <!-- Coluna Esquerda: Salão de Mesas -->
+          <div class="pos-left-panel">
+            <div class="mode-selector">
+              <button id="pos-mode-mesa" class="mode-btn active">
+                <span style="font-size: 1.25rem;">🍽️</span>
+                <span>Restaurante (Mesa)</span>
+              </button>
+              <button id="pos-mode-takeaway" class="mode-btn">
+                <span style="font-size: 1.25rem;">🥡</span>
+                <span>Takeaway Balcão</span>
+              </button>
+            </div>
+            
+            <button id="pos-btn-import-takeaway" class="btn-import-tk" style="width:100%; margin-top:10px; display:flex; justify-content:center; align-items:center; gap:8px; padding:12px; background:rgba(59,130,246,0.1); border:1px solid var(--primary); border-radius:10px; color:var(--primary); font-family:var(--font-title); font-weight:800; font-size:0.9rem; cursor:pointer; transition:all 0.2s ease;" data-i18n="import_takeaway">
+              🥡 Importar Takeaway
+            </button>
+            
+            <div class="tables-section">
+              <h3>
+                <span>Disposição de Mesas</span>
+                <span class="count" id="pos-tables-count">0/12</span>
+              </h3>
+              <div class="tables-grid" id="pos-tables-grid">
+                <!-- Inserido dinamicamente via JS -->
+              </div>
+            </div>
+            
+            <!-- QR code removed to save space -->
+          </div>
+
+          <!-- Coluna Central: Grelha de Artigos -->
+          <div class="pos-center-panel">
+            <nav class="categories-tabs" id="pos-categories-tabs">
+              <!-- Abas das categorias dinâmicas -->
+            </nav>
+            <div class="articles-grid-container">
+              <div class="articles-grid" id="pos-articles-grid">
+                <!-- Artigos dinâmicos -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Carrinho / Pedido Ativo -->
+          <div class="pos-right-panel">
+            <div class="cart-header">
+              <h2>Pedido Corrente</h2>
+              <span class="order-type-badge restaurant" id="pos-cart-type">Mesa: Nenhuma</span>
+            </div>
+            
+            <div class="cart-items-container" id="pos-cart-items">
+              <!-- Itens no carrinho -->
+            </div>
+
+            <div class="cart-footer">
+              <div class="cart-client-selector" id="cart-client-select">
+                <div>
+                  <div class="client-label">Cliente Associado</div>
+                  <div class="client-name" id="cart-client-name">Consumidor Final</div>
+                </div>
+                <div class="icon-edit">👤 Alterar</div>
+              </div>
+
+              <!-- Notas de Preparação do Pedido -->
+              <div class="cart-notes-selector" style="margin: 10px 0;">
+                <label for="cart-order-notes" style="font-size: 0.8rem; font-weight: bold; color: var(--text-muted); display: block; margin-bottom: 4px;" data-i18n="order_prep_notes">Notas de Preparação</label>
+                <input type="text" id="cart-order-notes" placeholder="Ex: Sem cebola, molho à parte..." data-i18n="order_prep_notes_placeholder" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); font-size: 0.9rem; box-sizing: border-box;">
+              </div>
+              
+              <div class="cart-totals">
+                <div class="totals-row">
+                  <span>Subtotal Bruto</span>
+                  <span id="cart-subtotal">0.00 €</span>
+                </div>
+                <div class="totals-row">
+                  <span>Impostos Est. (IVA)</span>
+                  <span id="cart-vat">0.00 €</span>
+                </div>
+                <div class="totals-row grand-total">
+                  <span>TOTAL</span>
+                  <span id="cart-total" class="val">0.00 €</span>
+                </div>
+              </div>
+
+              <div class="cart-actions">
+                <button class="cart-action-btn send-kitchen" data-i18n="btn_kitchen">
+                  <span>🍳</span> Enviar Pedido
+                </button>
+                <button class="cart-action-btn request-bill">
+                  <span>🖨️</span> Pedir Conta
+                </button>
+                <button class="cart-action-btn delete-table" id="pos-btn-delete-table" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: var(--danger); display: none;">
+                  <span>🗑️</span> Eliminar Mesa
+                </button>
+              </div>
+              <button class="btn-pay-now">
+                <span>💳</span> PAGAR E EMITIR FATURA
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VISTA 2: MONITOR DE COZINHA (KDS)          -->
+      <!-- ========================================== -->
+      <section id="kds-view" class="monitor-view">
+        <div class="kds-layout">
+          <div class="kds-header">
+            <h2><span class="pulse-dot"></span> Monitor da Cozinha (KDS)</h2>
+            <div class="kds-summary">
+              <div class="kds-summary-pill">Novos: <span id="kds-count-pending">0</span></div>
+              <div class="kds-summary-pill">Em Preparação: <span id="kds-count-prep">0</span></div>
+              <span class="system-time" style="font-size:0.9rem; padding: 4px 10px;"></span>
+            </div>
+          </div>
+          <div class="kds-grid" id="kds-orders-grid">
+            <!-- Pedidos ativos para preparação na cozinha -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VISTA 3: MONITOR DE TAKEAWAY (STAFF)       -->
+      <!-- ========================================== -->
+      <section id="takeaway-view" class="monitor-view">
+        <div class="kds-layout">
+          <div class="kds-header">
+            <h2><span class="pulse-dot" style="background: var(--warning);"></span> <span data-i18n="tk_title">Gestão de Pedidos Takeaway (Expedição)</span></h2>
+            <div class="kds-summary">
+              <div class="kds-summary-pill"><span data-i18n="kds_new">Novos</span>: <span id="tk-count-pending">0</span></div>
+              <div class="kds-summary-pill"><span data-i18n="kds_in_prep">Em Preparação</span>: <span id="tk-count-prep">0</span></div>
+              <span class="system-time" style="font-size:0.9rem; padding: 4px 10px;"></span>
+            </div>
+          </div>
+          <div class="kds-grid" id="tk-orders-grid">
+            <!-- Pedidos ativos para preparação no takeaway -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VISTA 5: PORTAL DO CLIENTE (MÓVEL)         -->
+      <!-- ========================================== -->
+      <section id="client-portal" class="monitor-view">
+        <div class="client-portal-wrapper">
+          <!-- Mockup Smartphone -->
+          <div class="phone-frame">
+            <div class="phone-speaker-camera"></div>
+            <div class="phone-viewport">
+              
+              <div class="phone-header">
+                <div style="margin-bottom: 8px; display: flex; justify-content: center; align-items: center;">
+                  <svg width="48" height="48" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 5 C25 5 15 20 15 45 C15 75 50 95 50 95 C50 95 85 75 85 45 C85 20 75 5 50 5Z" fill="#0077B6"></path>
+                    <circle cx="50" cy="30" r="5" fill="white"></circle>
+                    <circle cx="35" cy="45" r="5" fill="white"></circle>
+                    <circle cx="50" cy="45" r="5" fill="white"></circle>
+                    <circle cx="65" cy="45" r="5" fill="white"></circle>
+                    <circle cx="50" cy="60" r="5" fill="white"></circle>
+                  </svg>
+                </div>
+                <h1 id="phone-rest-name">Restaurante Portucale</h1>
+                <div style="font-size:0.65rem; color:var(--text-muted); margin-top:2px;" data-i18n="client_portal_sub">Portal de Serviços Online</div>
+              </div>
+              
+              <nav class="phone-nav">
+                <button class="phone-nav-btn active" id="client-btn-menu" onclick="switchClientTab('pedidos')" data-i18n="client_menu">📖 Menu Digital</button>
+                <button class="phone-nav-btn" id="client-btn-reserva" onclick="switchClientTab('reservas')" data-i18n="client_reserva">📅 Reservas Online</button>
+                <button class="phone-nav-btn" id="client-btn-consultar" onclick="switchClientTab('consultar')" data-i18n="client_btn_check_reserva">🔍 Consultar Reserva</button>
+              </nav>
+
+              <!-- Conteúdo Dinâmico do Smartphone -->
+              <div class="phone-content" id="phone-dynamic-content">
+                <!-- Inserido dinamicamente via JS -->
+              </div>
+
+            </div>
+          </div>
+          
+          <!-- Card de Código QR para Telemóvel -->
+          <div class="client-portal-qr-card">
+            <h2 data-i18n="qr_mobile_title">📱 Abrir no Telemóvel</h2>
+            <p data-i18n="qr_mobile_desc">Digitalize este código QR para abrir a aplicação e o menu digital diretamente no seu smartphone ou tablet.</p>
+            <div id="client-portal-qr-container" class="qr-container"></div>
+            <a id="client-portal-qr-link" href="#" target="_blank" class="qr-link">
+              <span data-i18n="qr_open_link">Abrir no Navegador</span> 🔗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VISTA 6: BASE DE DADOS (CONFIGURADORES)   -->
+      <!-- ========================================== -->
+      <section id="db-view" class="monitor-view">
+        <div class="db-layout">
+          <aside class="db-sidebar">
+            <h3>Bases de Dados</h3>
+            <button class="db-side-btn active" id="db-tab-articles" data-i18n="db_articles"><span>🍔</span> Artigos e Menu</button>
+            <button class="db-side-btn" id="db-tab-clients" data-i18n="db_clients"><span>👥</span> Ficheiro Clientes</button>
+            <button class="db-side-btn" id="db-tab-reservations" data-i18n="db_reservations"><span>📅</span> Livro de Reservas</button>
+            <button class="db-side-btn" id="db-tab-employees" data-i18n="db_employees"><span>👤</span> Funcionários</button>
+            <button class="db-side-btn" id="db-tab-timelogs" data-i18n="db_timelogs"><span>⏱️</span> Registo de Ponto</button>
+          </aside>
+          
+          <main class="db-content">
+            <div class="db-content-header">
+              <h2 id="db-view-title">Artigos e Menu</h2>
+              
+              <div class="db-search-bar">
+                <input type="text" id="db-search-input" placeholder="Pesquisar registo...">
+                <select id="db-category-filter" style="display: none;"></select>
+                <button class="db-btn-add" id="db-btn-create-new">
+                  ➕ <span id="db-btn-create-new-text">Adicionar</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="db-table-container" id="db-table-data">
+              <!-- Tabela carregada dinamicamente -->
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VISTA 7: DEFINIÇÕES DE INGRESSOS E GERAL   -->
+      <!-- ========================================== -->
+      <section id="config-view" class="monitor-view">
+        <div class="config-layout">
+          
+          <div class="config-form-card">
+            <h2>Configurações do Restaurante</h2>
+            
+            <div class="config-row-2col">
+              <div class="form-group">
+                <label>Nome do Estabelecimento</label>
+                <input type="text" id="cfg-restaurant-name">
+              </div>
+              <div class="form-group">
+                <label>NIF da Empresa</label>
+                <input type="text" id="cfg-restaurant-nif">
+              </div>
+            </div>
+
+            <div class="config-row-2col">
+              <div class="form-group">
+                <label>Endereço</label>
+                <input type="text" id="cfg-restaurant-address">
+              </div>
+              <div class="form-group">
+                <label>Contacto Telefónico</label>
+                <input type="text" id="cfg-restaurant-phone">
+              </div>
+            </div>
+
+            <div class="config-row-2col">
+              <div class="form-group">
+                <label data-i18n="db_col_operating_hours">Horário de Funcionamento</label>
+                <input type="text" id="cfg-restaurant-hours" placeholder="Ter-Dom: 12:00 - 16:00, 19:30 - 23:00">
+              </div>
+            </div>
+
+            <h2 style="margin-top: 15px;">Textos dos Bilhetes Térmicos (Layouts)</h2>
+            
+            <div class="config-row-2col">
+              <div class="form-group">
+                <label>Ticket de Mesa (Cabeçalho)</label>
+                <textarea id="cfg-ticket-table-head"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Ticket de Mesa (Rodapé)</label>
+                <textarea id="cfg-ticket-table-foot"></textarea>
+              </div>
+            </div>
+
+            <div class="config-row-2col">
+              <div class="form-group">
+                <label>Ticket de Takeaway (Cabeçalho)</label>
+                <textarea id="cfg-ticket-takeaway-head"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Ticket de Takeaway (Rodapé)</label>
+                <textarea id="cfg-ticket-takeaway-foot"></textarea>
+              </div>
+            </div>
+
+            <div class="config-row-2col">
+              <div class="form-group">
+                <label>Faturas Finais (Cabeçalho)</label>
+                <textarea id="cfg-ticket-invoice-head"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Faturas Finais (Rodapé)</label>
+                <textarea id="cfg-ticket-invoice-foot"></textarea>
+              </div>
+            </div>
+
+            <h2 style="margin-top: 15px;" data-i18n="cfg_sec_external_screens">Acesso a Ecrãs Externos e Portais</h2>
+            <div class="config-row-2col" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+              <button class="cart-action-btn send-kitchen" id="cfg-btn-qr-reserva" style="background:rgba(59,130,246,0.1); border-color:var(--primary); color:var(--primary); padding:15px; font-weight:bold;">
+                📅 <span data-i18n="cfg_btn_qr_reserva">Gerar QR Reservas Públicas</span>
+              </button>
+              <button class="cart-action-btn send-kitchen" id="cfg-btn-qr-pedidos" style="background:rgba(16,185,129,0.1); border-color:var(--success); color:var(--success); padding:15px; font-weight:bold;">
+                🍔 <span data-i18n="cfg_btn_qr_pedidos">Gerar QR Pedidos Online (Menu)</span>
+              </button>
+              <button class="cart-action-btn send-kitchen" id="cfg-btn-open-promo" style="background:rgba(139,92,246,0.1); border-color:#8b5cf6; color:#8b5cf6; padding:15px; font-weight:bold;">
+                📺 <span data-i18n="cfg_btn_open_promo">Abrir Ecrã Promocional (TV)</span>
+              </button>
+              <button class="cart-action-btn send-kitchen" id="cfg-btn-open-takeaway" style="background:rgba(249,115,22,0.1); border-color:#f97316; color:#f97316; padding:15px; font-weight:bold;">
+                📦 <span data-i18n="cfg_btn_open_takeaway">Abrir Monitor Takeaway Staff</span>
+              </button>
+              <button class="cart-action-btn send-kitchen" id="cfg-btn-open-kds" style="background:rgba(239,68,68,0.1); border-color:#ef4444; color:#ef4444; padding:15px; font-weight:bold;">
+                🍳 <span data-i18n="cfg_btn_open_kds">Abrir Monitor de Cozinha (KDS)</span>
+              </button>
+              <button class="cart-action-btn send-kitchen" id="cfg-btn-open-client" style="background:rgba(6,182,212,0.1); border-color:#06b6d4; color:#06b6d4; padding:15px; font-weight:bold;">
+                📱 <span data-i18n="cfg_btn_open_client">Abrir Portal do Cliente</span>
+              </button>
+            </div>
+
+            <h2 style="margin-top: 15px;">Gestão de Mesas e Esplanada</h2>
+            <div class="config-row-2col">
+              <div class="form-group">
+                <label>Número de Mesas (Interior)</label>
+                <input type="number" id="cfg-tables-interior-count" min="0" max="50" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main);">
+              </div>
+              <div class="form-group">
+                <label>Número de Mesas de Esplanada (Terrassa)</label>
+                <input type="number" id="cfg-tables-terrace-count" min="0" max="50" style="padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main);">
+              </div>
+            </div>
+            <div class="form-group" style="margin-top: 10px;">
+              <label>Ajustar Lugares por Mesa</label>
+              <div id="cfg-tables-seats-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 10px; padding: 12px; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: var(--radius-md); max-height: 200px; overflow-y: auto;">
+                <!-- Gerado dinamicamente via JS -->
+              </div>
+            </div>
+
+            <h2 style="margin-top: 15px;" data-i18n="cfg_sec_security">Segurança e Acesso</h2>
+            <div class="config-row-2col">
+              <div class="form-group">
+                <label data-i18n="cfg_staff_pin">PIN do Staff (Lockscreen)</label>
+                <input type="password" id="cfg-staff-pin" maxlength="4" pattern="[0-9]{4}" placeholder="1234" style="font-size: 1.2rem; letter-spacing: 4px; text-align: center;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Preview em tempo real do Ticket Térmico -->
+          <div class="config-ticket-preview-panel">
+            <h3>Visualização de Impressão</h3>
+            <div class="preview-selector">
+              <button id="cfg-btn-prev-table" class="active">Consulta Mesa</button>
+              <button id="cfg-btn-prev-takeaway">Takeaway</button>
+              <button id="cfg-btn-prev-invoice">Fatura Simplif.</button>
+            </div>
+            
+            <div id="cfg-ticket-preview-container">
+              <!-- Ticket térmico dinâmico -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VISTA 8: RELATÓRIOS E FATURAÇÃO            -->
+      <!-- ========================================== -->
+      <section id="reports-view" class="monitor-view">
+        <div class="reports-layout">
+          <div class="reports-header">
+            <h2>Painel Analítico de Faturação</h2>
+            <span class="system-time" style="font-size:0.9rem; padding: 4px 10px;"></span>
+          </div>
+
+          <!-- Filtros de Transações -->
+          <div class="recent-transactions-card" style="margin-bottom: 20px; padding: 15px;">
+            <h3 style="margin-top: 0; margin-bottom: 12px;" data-i18n="billing">📊 Filtros de Transações</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: flex-end;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="reports-filter-from-date" style="font-size: 0.8rem; font-weight: bold; color: var(--text-muted); display: block; margin-bottom: 4px;" data-i18n="reports_filter_from">De Data</label>
+                <input type="date" id="reports-filter-from-date" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); font-size: 0.9rem; box-sizing: border-box; height: 38px;">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="reports-filter-to-date" style="font-size: 0.8rem; font-weight: bold; color: var(--text-muted); display: block; margin-bottom: 4px;" data-i18n="reports_filter_to">Até Data</label>
+                <input type="date" id="reports-filter-to-date" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); font-size: 0.9rem; box-sizing: border-box; height: 38px;">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="reports-filter-channel" style="font-size: 0.8rem; font-weight: bold; color: var(--text-muted); display: block; margin-bottom: 4px;" data-i18n="reports_filter_channel">Canal</label>
+                <select id="reports-filter-channel" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); font-size: 0.9rem; box-sizing: border-box; height: 38px; cursor: pointer;">
+                  <option value="all" data-i18n="all">Todos</option>
+                  <option value="restaurant" data-i18n="reports_filter_channel_sala">Sala</option>
+                  <option value="takeaway" data-i18n="reports_filter_channel_takeaway">Takeaway</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="reports-filter-payment" style="font-size: 0.8rem; font-weight: bold; color: var(--text-muted); display: block; margin-bottom: 4px;" data-i18n="payment_method">Método Pagamento</label>
+                <select id="reports-filter-payment" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); font-size: 0.9rem; box-sizing: border-box; height: 38px; cursor: pointer;">
+                  <option value="all" data-i18n="all">Todos</option>
+                  <option value="Dinheiro" data-i18n="cash">Dinheiro</option>
+                  <option value="Multibanco" data-i18n="card">Multibanco</option>
+                  <option value="Bizum" data-i18n="mbway">Bizum</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="reports-filter-client" style="font-size: 0.8rem; font-weight: bold; color: var(--text-muted); display: block; margin-bottom: 4px;" data-i18n="rep-table-client">Cliente</label>
+                <input type="text" id="reports-filter-client" placeholder="Pesquisar por nome/NIF..." data-i18n="reports_filter_client_placeholder" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); font-size: 0.9rem; box-sizing: border-box; height: 38px;">
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button id="btn-reports-filter" class="cart-action-btn send-kitchen" style="margin: 0; height: 38px; padding: 0 15px; flex: 1; justify-content: center;" data-i18n="btn_filter">Filtrar</button>
+                <button id="btn-reports-clear" class="cart-action-btn" style="margin: 0; height: 38px; padding: 0 15px; flex: 1; justify-content: center; background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: var(--danger);" data-i18n="btn_clear">Limpar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cartões Métricos -->
+          <div class="stats-cards-grid">
+            <div class="stat-card stat-total">
+              <div class="label">Total Faturado</div>
+              <div class="value" id="rep-total-billing">0.00 €</div>
+              <div class="subtext">Faturação global do dia (<span id="rep-total-orders">0</span> pedidos)</div>
+            </div>
+            
+            <div class="stat-card stat-restaurante">
+              <div class="label">Faturação Sala</div>
+              <div class="value" id="rep-rest-billing">0.00 €</div>
+              <div class="subtext" id="rep-rest-count">0 pedidos</div>
+            </div>
+
+            <div class="stat-card stat-takeaway">
+              <div class="label">Faturação Takeaway</div>
+              <div class="value" id="rep-take-billing">0.00 €</div>
+              <div class="subtext" id="rep-take-count">0 pedidos</div>
+            </div>
+
+            <div class="stat-card stat-orders">
+              <div class="label">Média p/ Pedido</div>
+              <div class="value" id="rep-avg-ticket">0.00 €</div>
+              <div class="subtext">Valor médio dos tickets</div>
+            </div>
+          </div>
+
+          <!-- Gráficos Analíticos -->
+          <div class="reports-charts-grid">
+            <div class="chart-card">
+              <h3>Comparativo de Vendas (Sala vs Takeaway)</h3>
+              <div id="rep-chart-sales-compare">
+                <!-- Gráfico de barras comparativo -->
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3>Top 5 Artigos Mais Vendidos</h3>
+              <div id="rep-chart-top-articles">
+                <!-- Gráfico de barras artigos -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabela de Frangos Vendidos por Data -->
+          <div class="recent-transactions-card" style="margin-bottom: 20px;">
+            <h3 data-i18n="reports_pollastres_sold">Frangos Vendidos por Data</h3>
+            <div style="overflow-x:auto;">
+              <table class="db-table" style="font-size:0.9rem; text-align: left;">
+                <thead>
+                  <tr>
+                    <th data-i18n="form_date">Data</th>
+                    <th data-i18n="reports_qty">Quantidade</th>
+                    <th data-i18n="total">Total Faturado</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-pollastres-table-body">
+                  <!-- Linhas dinâmicas de frangos vendidos -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tabela de Transações Recentes -->
+          <div class="recent-transactions-card">
+            <h3>Registos de Venda Recentes (Faturas Emitidas)</h3>
+            <div style="overflow-x:auto;">
+              <table class="db-table" style="font-size:0.8rem;">
+                <thead>
+                  <tr>
+                    <th>Data/Hora</th>
+                    <th>Tipo Canal</th>
+                    <th>Cliente</th>
+                    <th>Método Pag.</th>
+                    <th>Total Pago</th>
+                    <th>Fatura</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-sales-table-body">
+                  <!-- Linhas dinâmicas de vendas -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Container de Toast Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Modal Comum Genérico (Diálogos, Criações, etc.) -->
+  <div class="modal-overlay" id="common-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Título Modal</h3>
+        <button class="btn-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- Inserido dinamicamente via JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal btn-secondary">Fechar</button>
+        <button class="btn-modal btn-primary" id="modal-btn-save">Guardar Registo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Notificação de Pedidos/Reservas Online -->
+  <div class="modal-overlay" id="online-notification-modal" style="z-index: 10000; background: rgba(0, 0, 0, 0.75);">
+    <div class="modal-box" style="border: 2px solid var(--primary); box-shadow: 0 0 25px rgba(59, 130, 246, 0.5); max-width: 450px;">
+      <div class="modal-header" style="background: rgba(59, 130, 246, 0.1); border-bottom: 1px solid var(--border-color);">
+        <h3 id="online-notification-title" style="color: var(--primary); display: flex; align-items: center; gap: 8px;">🔔 Novo Alerta Online</h3>
+        <button class="btn-close" id="online-notification-close-x">✕</button>
+      </div>
+      <div class="modal-body" id="online-notification-body" style="padding: 20px; font-size: 1rem; text-align: center; display: flex; flex-direction: column; gap: 15px; align-items: center;">
+        <!-- Inserido dinamicamente via JS -->
+      </div>
+      <div class="modal-footer" style="border-top: 1px solid var(--border-color); display: flex; gap: 10px; justify-content: center;">
+        <button class="btn-modal btn-primary" id="online-notification-action-btn" style="flex: 1;">Ver Detalhes</button>
+        <button class="btn-modal btn-secondary" id="online-notification-close-btn" style="flex: 1;">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dependências de Scripts -->
+  <script src="translations.js?v=1.6.0"></script>
+  <script src="mockData.js?v=1.6.0"></script>
+  <script src="qrCodeHelper.js?v=1.6.0"></script>
+  <script src="app.js?v=1.6.0"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="takeaway_monitor">Restaurante Portucale - Monitor Takeaway</title>
+  <link rel="stylesheet" href="style.css?v=1.6.0">
+  <script src="auth.js?v=1.6.0"></script>
+  <style>
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #app-container {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+    }
+    .takeaway-layout {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      padding: 20px;
+      box-sizing: border-box;
+      gap: 15px;
+      overflow: hidden;
+    }
+    .takeaway-columns {
+      height: 100%;
+      overflow: hidden;
+    }
+    .takeaway-column {
+      max-height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .takeaway-card-list {
+      overflow-y: auto;
+      height: 100%;
+      padding-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+    <!-- Simplified Top Bar for Dedicated Monitor -->
+    <header class="app-header">
+      <div class="logo-area">
+        <h1 data-i18n="restaurant_name">PORTUCALE</h1>
+        <span class="badge" data-i18n="takeaway_monitor">Monitor Takeaway</span>
+      </div>
+      
+      <div class="user-info">
+        <select id="lang-selector" class="lang-select" style="margin-right:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-panel); color:var(--text-main); font-weight:600; cursor:pointer;">
+          <option value="ca">Català 🇦🇩</option>
+          <option value="es">Español 🇪🇸</option>
+          <option value="pt">Português 🇵🇹</option>
+        </select>
+        <span class="system-time" id="header-clock">--/--/---- --:--:--</span>
+        <span style="color: var(--success); font-weight: 600;">● Takeaway Live</span>
+      </div>
+    </header>
+
+    <main class="app-viewport" style="padding:0;">
+      <!-- Takeaway View (Active by default) -->
+      <section id="takeaway-view" class="monitor-view active" style="display:block; padding:0; height:100%;">
+        <div class="kds-layout">
+          <div class="kds-header">
+            <h2><span class="pulse-dot" style="background: var(--warning);"></span> <span data-i18n="tk_title">Gestió de Menjar a Emportar (Expedició)</span></h2>
+            <div class="kds-summary">
+              <div class="kds-summary-pill"><span data-i18n="kds_new">Nous</span>: <span id="tk-count-pending">0</span></div>
+              <div class="kds-summary-pill"><span data-i18n="kds_in_prep">A la Planxa</span>: <span id="tk-count-prep">0</span></div>
+            </div>
+          </div>
+          <div class="kds-grid" id="tk-orders-grid">
+            <!-- Pedidos ativos para preparação no takeaway -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="translations.js?v=1.6.0"></script>
+  <script src="mockData.js?v=1.6.0"></script>
+  <script src="qrCodeHelper.js?v=1.6.0"></script>
+  <script src="app.js?v=1.6.0"></script>
+</body>
+</html>

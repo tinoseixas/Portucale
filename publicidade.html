@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="promo_screen">Restaurante Portucale - Ecrã Promocional / TV</title>
+  <link rel="stylesheet" href="style.css?v=1.6.0">
+  <style>
+    body {
+      background-color: #0b0f19; /* Dark TV aesthetic by default for contrast */
+      color: #f8fafc;
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: var(--font-main);
+    }
+    #app-container {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+    }
+    .promo-layout {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .promo-slideshow-container {
+      height: 100%;
+      background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .promo-sidebar {
+      background: #0f172a;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr 1fr;
+      overflow: hidden;
+    }
+    .promo-sb-header {
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      text-align: center;
+    }
+    .promo-orders-section {
+      padding: 15px 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .promo-orders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+      overflow-y: auto;
+      align-content: start;
+      flex-grow: 1;
+      padding-bottom: 10px;
+    }
+    .promo-sb-header h2 {
+      font-size: 1.5rem;
+      margin: 0;
+      color: #38bdf8;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .promo-orders-section h3 {
+      margin: 0 0 10px 0;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .section-ready h3 {
+      color: #4ade80; /* bright success green */
+    }
+    .section-preparing h3 {
+      color: #fbbf24; /* amber */
+    }
+    /* Ticket styling for public screen */
+    .ticket-promo-badge {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px 6px;
+      font-family: var(--font-title);
+      font-size: 1.4rem;
+      font-weight: 800;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    .section-ready .ticket-promo-badge {
+      background: rgba(74, 222, 128, 0.1);
+      border-color: #4ade80;
+      color: #4ade80;
+      animation: pulse-ready 2s infinite;
+    }
+    .section-preparing .ticket-promo-badge {
+      background: rgba(251, 191, 36, 0.05);
+      border-color: rgba(251, 191, 36, 0.4);
+      color: #fbd561;
+    }
+    @keyframes pulse-ready {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4); }
+      70% { transform: scale(1.03); box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+    
+    /* Layout styling for slideshow cards */
+    .promo-slide {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background-size: cover;
+      background-position: center;
+      padding: 60px 40px;
+      box-sizing: border-box;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+    .promo-slide.active {
+      opacity: 1;
+      position: relative;
+    }
+    .promo-slide-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.4) 50%, rgba(15, 23, 42, 0.7) 100%);
+      z-index: 1;
+    }
+    .promo-slide-content {
+      position: relative;
+      z-index: 2;
+      max-width: 80%;
+    }
+    .promo-slide-tag {
+      display: inline-block;
+      padding: 6px 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 15px;
+    }
+    .promo-slide-title {
+      font-size: 3rem;
+      font-family: var(--font-title);
+      font-weight: 900;
+      margin: 0 0 10px 0;
+      color: #fff;
+      line-height: 1.1;
+    }
+    .promo-slide-desc {
+      font-size: 1.25rem;
+      color: #cbd5e1;
+      margin: 0 0 20px 0;
+      line-height: 1.5;
+    }
+    .promo-slide-price {
+      font-size: 2.5rem;
+      font-family: var(--font-title);
+      font-weight: 800;
+      color: #fbbf24;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+    <!-- Simplified Top Bar for Dedicated Monitor -->
+    <header class="app-header" style="background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.08);">
+      <div class="logo-area">
+        <h1 style="color:#fff;" data-i18n="restaurant_name">PORTUCALE</h1>
+        <span class="badge" data-i18n="promo_screen" style="background:var(--primary); color:#fff;">Ecrã Promocional</span>
+      </div>
+      
+      <div class="user-info">
+        <select id="lang-selector" class="lang-select" style="margin-right:15px; padding:6px 12px; border-radius:6px; border:1px solid rgba(255,255,255,0.15); background:#1e293b; color:#fff; font-weight:600; cursor:pointer;">
+          <option value="ca">Català 🇦🇩</option>
+          <option value="es">Español 🇪🇸</option>
+          <option value="pt">Português 🇵🇹</option>
+        </select>
+        <span class="system-time" id="header-clock" style="color:#e2e8f0;">--/--/---- --:--:--</span>
+      </div>
+    </header>
+
+    <main class="app-viewport" style="padding:0;">
+      <!-- Promo View (Active by default) -->
+      <section id="promo-view" class="monitor-view active" style="display:block; padding:0; height:100%;">
+        <div class="promo-layout">
+          <!-- Carrossel de Promoções Lado Esquerdo -->
+          <div class="promo-slideshow-container" id="promo-slideshow">
+            <!-- Imagens e pratos diários dinâmicos -->
+          </div>
+
+          <!-- Chamada de Senhas Takeaway Lado Direito -->
+          <div class="promo-sidebar">
+            <div class="promo-sb-header">
+              <h2 data-i18n="promo_takeaway_pickup">Levantamento Takeaway</h2>
+            </div>
+            
+            <!-- Secção Pedidos Prontos -->
+            <div class="promo-orders-section section-ready">
+              <h3 data-i18n="promo_ready_pickup">🔔 Pronto a Retirar</h3>
+              <div class="promo-orders-grid" id="promo-grid-ready">
+                <!-- Senhas prontas -->
+              </div>
+            </div>
+
+            <!-- Secção Em Preparação -->
+            <div class="promo-orders-section section-preparing">
+              <h3 data-i18n="promo_in_preparation">⏳ Em Preparação</h3>
+              <div class="promo-orders-grid" id="promo-grid-preparing">
+                <!-- Senhas a preparar -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="promo-footer" style="background:#0f172a; border-top:1px solid rgba(255,255,255,0.08); padding:15px 30px; display:flex; justify-content:space-between; align-items:center; color:#e2e8f0; font-family:var(--font-title); font-size:1.1rem; z-index:10;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="color:#fbbf24;">🕒</span>
+        <span data-i18n="db_col_operating_hours" style="font-weight:700; color:#38bdf8;">Horário de Funcionamento</span>: 
+        <span id="promo-operating-hours" style="font-weight:600;">--</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="color:#38bdf8;">📅</span>
+        <span class="system-time" style="font-weight:700;">--/--/---- --:--:--</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="translations.js?v=1.6.0"></script>
+  <script src="mockData.js?v=1.6.0"></script>
+  <script src="qrCodeHelper.js?v=1.6.0"></script>
+  <script src="app.js?v=1.6.0"></script>
+</body>
+</html>
